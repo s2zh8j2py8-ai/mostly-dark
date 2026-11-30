@@ -1,4 +1,0 @@
-@echo off
-rem Copy the newest dark-mode-everywhere*.zip in Downloads into this folder
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$dl = Join-Path $env:USERPROFILE 'Downloads'; $z = Get-ChildItem -Path $dl -Filter 'dark-mode-everywhere*.zip' | Sort-Object LastWriteTime -Descending | Select-Object -First 1; if (-not $z) { Write-Host 'zip not found in Downloads'; exit 1 }; $tmp = Join-Path $env:TEMP ('dme-' + [guid]::NewGuid()); Expand-Archive -LiteralPath $z.FullName -DestinationPath $tmp -Force; $src = Join-Path $tmp 'dark-mode-everywhere'; Copy-Item -Path (Join-Path $src '*') -Destination '%~dp0.' -Recurse -Force; Remove-Item -LiteralPath $tmp -Recurse -Force; Get-ChildItem -Path $dl -Filter 'dark-mode-everywhere*.zip' | Remove-Item; $v = (Get-Content -Raw -Encoding UTF8 '%~dp0manifest.json' | ConvertFrom-Json).version; Write-Host ('OK: version ' + $v + ' (from ' + $z.Name + ')')"
-pause

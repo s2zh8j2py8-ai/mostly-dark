@@ -63,9 +63,10 @@
     if (!w || !h) return null;
     const points = [];
     for (const fx of [0.1, 0.5, 0.9]) for (const fy of [0.15, 0.5, 0.85]) points.push([w * fx, h * fy]);
-    // 自分で塗った暗い地で判定が狂わないよう、判定の間だけ外す（同期処理なので画面には出ない）
-    const pre = document.getElementById(PRE_ID);
-    if (pre) pre.disabled = true;
+    // 自分で入れたスタイル（暗い地、反転用の html の白い背景）で判定が狂わないよう、
+    // 判定の間だけ外す（同期処理なので画面には出ない）
+    const own = [document.getElementById(PRE_ID), document.getElementById(STYLE_ID)].filter(Boolean);
+    own.forEach((s) => { s.disabled = true; });
     try {
       let dark = 0, light = 0, none = 0;
       for (const [x, y] of points) {
@@ -82,7 +83,7 @@
       if (none > points.length / 2) return null; // まだ判断できない（前の判定のまま）
       return dark > light;
     } finally {
-      if (pre) pre.disabled = false;
+      own.forEach((s) => { s.disabled = false; });
     }
   }
 
@@ -192,7 +193,7 @@ html:has(:fullscreen) :is(img, picture, video, canvas, iframe) { filter: none !i
     putPreDark(hint.bg);
   }
 
-  // 判定して反映（フィルターは計算後の色に影響しないので、適用中でも元の色で判定できる）
+  // 判定して反映（判定中は自分のスタイルを外すので、反転中でもページ本来の色で判定できる）
   function check() {
     if (!settings) return;
     const result = detectDark();    if (result === null) return;
@@ -239,6 +240,40 @@ html:has(:fullscreen) :is(img, picture, video, canvas, iframe) { filter: none !i
   const onScheme = () => setTimeout(check, 100);
   browserDarkMQ.addEventListener("change", onScheme);
 
+  // ページ自身がテーマを切り替えた時（時間帯で切り替わる、サイト内の切り替えボタンなど）も判定し直す。
+  // 重くならないよう、見張るのはテーマ切り替えで書き換わりやすい所だけにする：
+  //   ・<html> と <body> の属性（class、data-theme、style など）
+  //   ・<head> に追加・削除されるスタイル（CSS ファイルの差し替え）
+  // ページ全体の変化（スクロールや動画など）は見ない
+  let recheckTimers = [];
+  function scheduleCheck() {
+    if (recheckTimers.length) return; // 立て続けの変化は1回の判定にまとめる
+    // 色がふわっと切り替わるサイトもあるので、少し待ってから＋落ち着いた頃にもう一度
+    recheckTimers = [setTimeout(check, 300), setTimeout(() => { recheckTimers = []; check(); }, 1200)];
+  }
+  const isOurs = (n) => n.id === STYLE_ID || n.id === PRE_ID;
+  function isThemeRelated(m) {
+    if (m.type === "attributes") return true;
+    for (const n of [...m.addedNodes, ...m.removedNodes]) {
+      // 自分のスタイルを入れ直した時の変化には反応しない（反応すると判定が止まらなくなる）
+      if (n.nodeType === 1 && !isOurs(n) && (n.nodeName === "LINK" || n.nodeName === "STYLE")) return true;
+    }
+    return false;
+  }
+  const themeObserver = new MutationObserver((list) => {
+    if (list.some(isThemeRelated)) scheduleCheck();
+  });
+  themeObserver.observe(document.documentElement, { attributes: true });
+  function watchBodyAndHead() {
+    if (document.body) themeObserver.observe(document.body, { attributes: true });
+    if (document.head) themeObserver.observe(document.head, { childList: true });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", watchBodyAndHead, { once: true });
+  } else {
+    watchBodyAndHead();
+  }
+
   const onStorage = (changes, area) => {
     if (area !== "sync" || !settings) return;
     for (const [k, v] of Object.entries(changes)) settings[k] = v.newValue ?? DEFAULTS[k];
@@ -255,6 +290,8 @@ html:has(:fullscreen) :is(img, picture, video, canvas, iframe) { filter: none !i
 
   window.__dmeCleanup = () => {
     browserDarkMQ.removeEventListener("change", onScheme);
+    themeObserver.disconnect();
+    recheckTimers.forEach(clearTimeout);
     try { chrome.storage.onChanged.removeListener(onStorage); chrome.runtime.onMessage.removeListener(onMsg); } catch (e) {}
   };
 })();

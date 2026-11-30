@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>🌙 どこでもダークモード</h1>
+  </header>
+
+  <section class="card">
+    <div class="host" id="host">—</div>
+    <div class="status" id="status"></div>
+    <div class="seg" id="siteMode">
+      <button data-mode="auto">自動</button>
+      <button data-mode="on">常にON</button>
+      <button data-mode="off">常にOFF</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <label class="row">
+      <span>全サイトでダークモード</span>
+      <input type="checkbox" id="enabled" class="switch">
+    </label>
+    <label class="row">
+      <span>元々暗いサイトはそのまま<br><small>（ダークモード対応サイトも含む）</small></span>
+      <input type="checkbox" id="autoDetect" class="switch">
+    </label>
+  </section>
+
+  <section class="card">
+    <label class="slider">
+      <span>明るさ <b id="brightnessVal"></b></span>
+      <input type="range" id="brightness" min="50" max="150" step="5">
+    </label>
+    <label class="slider">
+      <span>コントラスト <b id="contrastVal"></b></span>
+      <input type="range" id="contrast" min="50" max="150" step="5">
+    </label>
+    <button id="reset" class="link">明るさ・コントラストをリセット</button>
+  </section>
+
+  <footer>ショートカット: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> でこのサイトを切替</footer>
+  <script src="defaults.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

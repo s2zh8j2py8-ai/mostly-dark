@@ -1,0 +1,4 @@
+# 改行コードを今のまま保つ（git に勝手に変換させない）
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary

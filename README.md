@@ -75,3 +75,7 @@ Microsoft Edge など、Chromiumベースのブラウザでも同じ手順で使
 ## 開発メモ
 
 フォルダ内のファイルを書き換えて `manifest.json` の `version` を上げると、1分以内に拡張機能が自動で再読み込みされます。手動で反映したいときは、`chrome://extensions` の更新ボタン（↻）を押してください。
+
+## ライセンス
+
+[MIT License](LICENSE)

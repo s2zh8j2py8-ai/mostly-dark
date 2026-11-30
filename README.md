@@ -1,4 +1,4 @@
-# 🌙 どこでもダークモード
+# 🌙 だいたいダーク
 
 ダークモードがないWebサイトも、強制的にダークモードにするChrome拡張機能です。
 
@@ -20,7 +20,7 @@
 Chromeウェブストアには公開していないので、フォルダから読み込みます。
 
 1. このリポジトリをダウンロードします。
-   - `git clone https://github.com/s2zh8j2py8-ai/dark-mode-everywhere.git`
+   - `git clone https://github.com/s2zh8j2py8-ai/mostly-dark.git`
    - または、緑の「Code」ボタン →「Download ZIP」でダウンロードして展開します。
 2. Chromeで `chrome://extensions` を開きます。
 3. 右上の **「デベロッパー モード」** をONにします。
